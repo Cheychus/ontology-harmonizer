@@ -41,7 +41,7 @@
 
     function shortcutClass(available = true) {
         return keyboardReady && available
-            ? "border-emerald-500/60 bg-emerald-50 text-emerald-800"
+            ? "border-primary/60 bg-selection text-forest"
             : "border-current/20 opacity-40";
     }
     let sourceValueExpanded = $state(false);
@@ -74,6 +74,7 @@
 
     let loading = $state(false);
     let noResults = $state(false);
+    let submittedSearch = $state("");
     let activeSearch: AbortController | null = null;
     let searchId = 0;
 
@@ -191,6 +192,8 @@
         const controller = new AbortController();
         activeSearch = controller;
         const currentSearchId = ++searchId;
+        const query = searchInput;
+        submittedSearch = query;
 
         loading = true;
         noResults = false;
@@ -203,7 +206,7 @@
                 const result = (await searchTerms(
                     fetch,
                     settingsStore.terminologyProvider,
-                    searchInput,
+                    query,
                     terminologyStore.selectedCollection?.id ?? "",
                     controller.signal,
                 )) as ITerminologySearchResult[];
@@ -212,7 +215,7 @@
                 const unique = Array.from(new Map(result.map((r) => [`${r.label}-${r.iri}`, r])).values());
                 results = unique.map((r) => fromTerminology(r));
             } else if (method === "pythonService") {
-                const result = await matchingStore.query(searchInput.toLowerCase(), controller.signal);
+                const result = await matchingStore.query(query.toLowerCase(), controller.signal);
                 results = result.map((r) => fromMatchingService(r));
             }
 
@@ -307,7 +310,7 @@
     tabindex={keyboardMode ? 0 : -1}
     role="button"
     aria-label="Mapping focus card"
-    class={`flex min-w-0 flex-col gap-4 shadow rounded-lg p-4 outline-none lg:h-full ${keyboardReady ? "ring-2 ring-emerald-500/40" : ""}`}
+    class="flex min-w-0 flex-col outline-none lg:h-full"
     onfocusin={(event) => (cardHasFocus = event.target === container)}
     onfocusout={() => (cardHasFocus = false)}
     onkeydown={(e) => {
@@ -339,9 +342,10 @@
     }}
 >
     <div
-        class="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_minmax(0,auto)_minmax(6rem,1fr)] lg:items-stretch"
+        class="grid min-w-0 items-start gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-stretch"
     >
-        <div class="flex min-w-0 flex-col gap-2 md:col-span-2 md:row-start-1 lg:col-span-1 lg:col-start-1">
+        <section aria-label="Search and mapping source" class="flex min-h-0 min-w-0 flex-col rounded-md border border-border border-t-4 border-t-forest bg-card lg:overflow-hidden">
+        <div class="flex min-w-0 shrink-0 flex-col gap-3 p-3">
             <div class="flex flex-wrap items-center gap-2">
                 <Switch
                     onCheckedChange={() => {
@@ -355,17 +359,16 @@
                 <Label class="whitespace-nowrap">Automatic Search</Label>
                 <div class="ml-auto flex items-center gap-2">
                 {#if keyboardMode && !keyboardReady}
-                    <span class="text-xs text-muted-foreground">Not focused</span>
                     <Button class="h-7 px-2 text-xs" size="sm" variant="outline" onmousedown={preserveCardFocus} onclick={refocus} title="Focus the card to use arrow keys, Enter and Escape">Resume</Button>
                 {/if}
                 <Button
                     class="h-7 px-2 text-xs"
-                    variant={keyboardMode ? "secondary" : "outline"}
+                    variant="outline"
                     size="sm"
                     aria-pressed={keyboardMode}
                     onmousedown={preserveCardFocus}
                     title="When the card is focused: Left/Right = results, Enter = map, Esc = skip. Inputs and buttons keep their normal keyboard behavior."
-                    onclick={toggleKeyboardMode}><Keyboard class="size-3.5" />Keyboard mode: {keyboardMode ? "On" : "Off"}</Button
+                    onclick={toggleKeyboardMode}><Keyboard class="size-3.5 text-primary" /><span aria-hidden="true" class={`size-2 rounded-full ${keyboardReady ? "bg-primary animate-pulse motion-reduce:animate-none" : "bg-muted-foreground"}`}></span>{keyboardReady ? "Keyboard ready" : keyboardMode ? "Keyboard paused" : "Keyboard off"}</Button
                 >
                 </div>
             </div>
@@ -397,21 +400,24 @@
                     placeholder="search for a value..."
                     bind:value={searchInput}
                 />
-                <Button onclick={() => getMatchings(settingsStore.matchingMethod)} variant="secondary">Search <Search size={22} /></Button>
+                <Button onclick={() => getMatchings(settingsStore.matchingMethod)}>Search <Search class="size-3.5" /></Button>
             </div>
         </div>
-        <div class="min-h-0 min-w-0 rounded-md border border-border bg-muted/30 p-3 md:col-start-1 md:row-start-2 lg:overflow-y-auto">
-            <div class="grid min-w-0 gap-4">
+        <div class="relative flex min-h-0 flex-col border-t lg:flex-1">
+        <div class="relative min-w-0 shrink-0 py-3 pr-3 pl-9">
+            <span aria-hidden="true" class="absolute top-6 -bottom-6 left-[1.125rem] w-px bg-primary/40"></span>
+            <span aria-hidden="true" class={`absolute top-5 left-3.5 size-2 rounded-full ${currentSearchResult ? "bg-primary" : "border border-primary bg-card"}`}></span>
+            <div class="grid min-w-0 gap-2">
                 <div class="min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="text-sm font-medium text-muted-foreground">Mapping source</p>
-                        <Button variant="secondary" size="sm" onclick={() => mappingStore.skip()}>Skip
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span class="text-xs font-medium text-muted-foreground">Source</span>
+                        <h3 class="min-w-0 break-words text-lg font-semibold">{currentOntology.key}</h3>
+                        <HelpHint helpKey="subjectLabel" />
+                        <div class="ml-auto">
+                        <Button variant="outline" size="sm" onclick={() => mappingStore.skip()}>Skip
                             {#if keyboardMode}<kbd class={`ml-1 rounded border px-1 font-sans text-[10px] leading-4 ${shortcutClass()}`} title="Escape: skip term">Esc</kbd>{/if}
                         </Button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <h3 class="break-words text-lg font-semibold">{currentOntology.key}</h3>
-                        <HelpHint helpKey="subjectLabel" />
+                        </div>
                     </div>
                 </div>
 
@@ -432,13 +438,13 @@
                                         title="Choose another subject prefix"
                                         onclick={() => (mappingStore.subjectPrefix = "")}
                                     >
-                                        <X />
+                                        <X class="size-3.5 text-primary" />
                                     </Button>
                                 </div>
                             {:else}
                                 <div class="flex flex-wrap gap-2 items-center">
                                     <Select.Root type="single" bind:value={mappingStore.subjectPrefix}>
-                                        <Select.Trigger id="subject-prefix" class="w-36">Choose prefix</Select.Trigger>
+                                        <Select.Trigger id="subject-prefix" size="sm" class="w-36">Choose prefix</Select.Trigger>
                                         <Select.Content>
                                             <Select.Group>
                                                 <Select.Label>Subject prefix</Select.Label>
@@ -495,24 +501,25 @@
         </div>
         <div
             class={{
-                "rounded-md min-h-42 min-w-0 border border-border flex flex-col md:h-[clamp(22rem,60dvh,34rem)] md:col-start-2 md:row-start-2 md:overflow-hidden lg:col-start-1 lg:row-start-3 lg:h-auto lg:min-h-0": true,
+                "relative min-h-42 min-w-0 flex flex-col pl-6 lg:min-h-0 lg:flex-1": true,
                 "animate-puls": loading,
             }}
         >
+            <span aria-hidden="true" class="absolute top-5 left-3.5 size-2 rounded-full bg-primary"></span>
             {#if currentSearchResult}
-                <div class="flex min-h-0 min-w-0 flex-col p-3 md:flex-1 md:overflow-y-auto">
-                    <p class="text-sm font-medium text-muted-foreground">Search results</p>
-                    <div class="mb-3 flex items-center gap-2">
+                <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-3 pb-2">
+                        <span class="text-xs font-medium text-muted-foreground">Result</span>
                         <h3 class="break-words text-lg font-semibold">{currentSearchResult.label}</h3>
                         <HelpHint helpKey="objectLabel" />
-                    </div>
+                </div>
+                <div class="min-h-0 min-w-0 px-3 pb-3 lg:flex-1 lg:overflow-y-auto">
 
                     <dl class="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
                         <dt class="flex items-center gap-2 font-medium text-muted-foreground">CURIE <HelpHint helpKey="objectId" /></dt>
-                        <dd>{normalizeShortForm(currentSearchResult.shortForm ?? "") || "Not available"}</dd>
+                        <dd class="font-mono">{normalizeShortForm(currentSearchResult.shortForm ?? "") || "Not available"}</dd>
 
                         <dt class="font-medium text-muted-foreground">Full IRI</dt>
-                        <dd class="break-all">
+                        <dd class="break-all font-mono">
                             <a href={currentSearchResult.iri} target="_blank">
                                 {currentSearchResult.iri}
                             </a>
@@ -520,7 +527,7 @@
 
                         {#if currentSearchResult.source === "pythonService" && currentSearchResult.score !== undefined}
                             <dt class="font-medium text-muted-foreground">Score</dt>
-                            <dd>{currentSearchResult.score}</dd>
+                            <dd class="font-mono tabular-nums">{currentSearchResult.score}</dd>
                         {/if}
                     </dl>
 
@@ -529,7 +536,7 @@
                         {#if currentSearchResult.description && currentSearchResult.description.length > 0}
                             <ul class="max-h-64 overflow-y-auto list-disc pl-5 pr-2 md:max-h-none md:overflow-visible">
                                 {#each currentSearchResult.description as description}
-                                    <li class="py-1 break-all">{description?.value ?? description}</li>
+                                    <li class="py-1 wrap-anywhere">{description?.value ?? description}</li>
                                 {/each}
                             </ul>
                         {:else}
@@ -547,7 +554,7 @@
                         onclick={() => switchSearchResult(-1)}>
                         {#if keyboardMode}
                             <kbd class={`inline-flex size-6 items-center justify-center rounded border ${shortcutClass(searchResultIdx > 0)}`} title="Left arrow key: previous result"><ArrowLeft class="size-3.5" /></kbd>
-                        {:else}<ArrowLeft />{/if}
+                        {:else}<ArrowLeft class="size-3.5 text-primary" />{/if}
                     </Button>
                     <Button class="w-24 sm:w-32" disabled={!canMap} onclick={addSssomMapping}>Map
                         {#if keyboardMode}<kbd class={`ml-1 inline-flex size-5 items-center justify-center rounded border ${shortcutClass(canMap)}`} title="Enter: map selected result"><CornerDownLeft class="size-3" /></kbd>{/if}
@@ -581,20 +588,28 @@
                             onclick={() => switchSearchResult(1)}>
                             {#if keyboardMode}
                                 <kbd class={`inline-flex size-6 items-center justify-center rounded border ${shortcutClass(searchResultIdx < ontologySearchResults.length - 1)}`} title="Right arrow key: next result"><ArrowRight class="size-3.5" /></kbd>
-                            {:else}<ArrowRight />{/if}
+                            {:else}<ArrowRight class="size-3.5 text-primary" />{/if}
                         </Button>
                     </div>
                 </div>
             {:else}
-                <div class="flex items-center justify-center h-full flex-1">
-                    {#if loading}<LoaderCircle class="animate-spin" />
-                    {:else if noResults}<p class="text-muted-foreground">No results for {searchInput}</p>
-                    {:else}<p class="text-muted-foreground">Select a terminology service and search for ontology terms</p>{/if}
+                <div class="min-w-0 px-3 py-3" role="status">
+                    <p class="text-xs font-medium text-muted-foreground">Result</p>
+                    {#if loading}
+                        <p class="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle class="size-4 animate-spin motion-reduce:animate-none" />Searching…</p>
+                    {:else if noResults}
+                        <p class="mt-2 break-words text-sm font-medium">No results for “{submittedSearch}”</p>
+                        <p class="mt-1 text-sm text-muted-foreground">Try another search term or terminology service.</p>
+                    {:else}
+                        <p class="mt-2 text-sm text-muted-foreground">Search for an ontology term.</p>
+                    {/if}
                 </div>
             {/if}
         </div>
+        </div>
+        </section>
         <div
-            class="flex min-h-0 min-w-0 flex-col gap-4 rounded-md border p-3 md:col-span-2 md:row-start-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:overflow-y-auto"
+            class="flex min-h-0 min-w-0 flex-col gap-4 rounded-md border border-t-4 border-t-forest bg-card p-3 lg:overflow-y-auto"
         >
             <section>
                 <h3 class="mb-3 text-lg font-semibold">Mapping details</h3>
@@ -658,9 +673,9 @@
                                 onclick={toggleCurieMapDetails}
                             >
                                 {#if curieMapDetailsAccepted}
-                                    <Pencil />
+                                    <Pencil class="size-3.5 text-primary" />
                                 {:else}
-                                    <Check />
+                                    <Check class="size-3.5 text-primary" />
                                 {/if}
                             </Button>
                         </div>

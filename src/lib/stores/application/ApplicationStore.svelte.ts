@@ -26,8 +26,6 @@ class ApplicationStore {
         },
     ];
 
-    currentStep = $state(0);
-
     isAuthenticated = $state(false);
     sessionExpired = $state(false);
 

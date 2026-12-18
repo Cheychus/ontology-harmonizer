@@ -14,6 +14,9 @@ export const failure = (m: string) => toast.push(m, {
 })
 
 export const notification = (m: string) => toast.push(m, {
-    initial: 0
+    classes: ["notification"],
+    duration: 9000,
+    dismissable: true,
+    initial: 1,
 })
 

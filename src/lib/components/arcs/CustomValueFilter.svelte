@@ -27,19 +27,17 @@
   }
 </script>
 
-<div class="rounded-lg border bg-card p-3">
+<div class="border-t pt-4">
   <div class="flex flex-wrap items-center gap-2">
     <label for={inputId} class="text-sm font-medium">Contains</label>
     <Input id={inputId} class="min-w-0 flex-1 basis-40" placeholder="e.g. HOR" bind:value={containsText}
-      oninput={() => (actionMessage = "")} aria-describedby={`${inputId}-hint`} />
+      oninput={() => (actionMessage = "")} />
     <label class="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1 whitespace-nowrap text-sm hover:bg-muted/50">
       <input class="size-5 shrink-0" type="checkbox" bind:checked={matchCase} onchange={() => (actionMessage = "")} />
       Match case
     </label>
     <Button size="sm" variant="outline" disabled={matchingValues.length === 0} onclick={deselectMatches}>Deselect matches</Button>
   </div>
-  <p id={`${inputId}-hint`} class="mt-2 text-xs text-muted-foreground">{matchCase ? "Matches text with the same capitalization: HOR matches HOR 29, but not Hordeum vulgare." : "Matches text within values, ignoring case."} Applies to selected values across all properties. Names and units are not affected.</p>
-
   {#if actionMessage}<p class="mt-2 text-xs" role="status">{actionMessage}</p>{/if}
 
   {#if containsText.trim()}

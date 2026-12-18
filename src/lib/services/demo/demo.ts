@@ -1,18 +1,30 @@
 import demoArc from "$lib/assets/demoArc/demo-arc.json";
 import { arcStore } from "$lib/stores/arcs/ArcStore.svelte";
+import { mappingStore } from "$lib/stores/mapping/MappingStore.svelte";
+import { applicationStore } from "$lib/stores/application/ApplicationStore.svelte";
+import { GITLAB_INSTANCE_BASE } from "$lib/config/settings";
 import { notification } from "../toasts/toastService";
 
-export function startDemo() {
-    arcStore.init(demoArc);
+export function startDemo(event?: Event) {
+    if (mappingStore.hasEntries && !window.confirm("Start the demo? Your current mapping will be replaced, and changes that have not been downloaded will be lost.")) {
+        // Also keeps the surrounding link from navigating.
+        event?.preventDefault();
+        return;
+    }
+
+    arcStore.init(structuredClone(demoArc));
+    arcStore.project = null;
     arcStore.arcProjectId = null;
+    arcStore.filename = "Demo ARC";
+    mappingStore.createMappingSet();
+    mappingStore.setArcTermSource("ARC", GITLAB_INSTANCE_BASE);
+    applicationStore.stepState.arcSelected = true;
+    applicationStore.stepState.mappingConfigured = true;
+    applicationStore.stepState.mappingApplied = false;
+    applicationStore.stepState.committed = false;
 
     notification(
-        "Search for ontology terms with the Search button or enter a specific term. Browse results with the arrow buttons or keyboard arrow keys. The IRI and short form are filled automatically but can be edited for manual mappings. Select Map to save a result, choose another queued value, or skip values that do not need an ontology mapping."
+        "Demo ARC loaded. Select a term, click Search, then choose a result and select Map."
     );
-
-    notification(
-        "Demo ARC loaded. You can explore and map ontology values, but GitLab features such as selecting projects or committing changes require an account."
-    );
-
 
 }

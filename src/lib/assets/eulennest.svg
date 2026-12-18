@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118 108" role="img" aria-labelledby="title description">
+  <title id="title">Ontology Harmonizer – drei Eulen im Nest</title>
+  <desc id="description">Drei dicht zusammensitzende Eulen in einem Sechseck aus Netzwerkfäden und Knoten.</desc>
+  <g fill="none" stroke="#54896e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 11H84L109 54 84 97H34L9 54Z" fill="#dfebe3" stroke-opacity=".82" />
+    <path d="M34 11 45 33 9 54 47 79 34 97M84 11 74 30 109 54 72 82 84 97M45 33 74 30 72 82 47 79 45 33M47 79 74 30" opacity=".35" stroke-width=".66" />
+  </g>
+  <g fill="#54896e">
+    <circle cx="34" cy="11" r="2.1" opacity=".82" />
+    <circle cx="84" cy="11" r="1.65" opacity=".82" />
+    <circle cx="109" cy="54" r="2.1" opacity=".82" />
+    <circle cx="84" cy="97" r="1.65" opacity=".82" />
+    <circle cx="34" cy="97" r="2.1" opacity=".82" />
+    <circle cx="9" cy="54" r="1.65" opacity=".82" />
+    <circle cx="45" cy="33" r="1.2" opacity=".45" />
+    <circle cx="74" cy="30" r="1.2" opacity=".45" />
+    <circle cx="47" cy="79" r="1.2" opacity=".45" />
+    <circle cx="72" cy="82" r="1.2" opacity=".45" />
+  </g>
+  <g transform="translate(60.6 47.2) scale(1.19)">
+    <path d="M-12-3C-13-7-11-11-8-13Q-9-16-7-16L-4-14Q-1-16 2-15L5-17Q7-17 6-14Q11-12 12-6Q14-1 12 3L14 6 11 7Q11 14 4 15L1 17-2 15Q-10 15-11 10L-14 9-12 6Q-14 2-12-3Z" fill="#15372b" />
+    <path d="M0-8C-3-13-9-12-9-6.5C-9-2.5-5 1 0 3C5 1 9-2.5 9-6.5C9-12 3-13 0-8Z" fill="#e7f0ea" />
+    <g fill="#15372b">
+      <circle cx="-3.8" cy="-5" r="1.35" />
+      <circle cx="3.8" cy="-5" r="1.35" />
+      <path d="M-1.35-2h2.7L0 .15Z" />
+    </g>
+  </g>
+  <g transform="translate(33.47 57.77) scale(1.11)">
+    <path d="M-13-3C-13-10-8-15 0-15C8-15 13-10 13-3C13 1 15 4 14 8C13 13 8 15 0 15C-8 15-13 13-14 8C-15 5-13 1-13-3Z" fill="#2f7158" />
+    <path d="M0-8C-3-13-9-12-9-6.5C-9-2.5-5 1 0 3C5 1 9-2.5 9-6.5C9-12 3-13 0-8Z" fill="#e7f0ea" />
+    <g fill="#15372b">
+      <circle cx="-3.8" cy="-5" r="1.35" />
+      <circle cx="3.8" cy="-5" r="1.35" />
+      <path d="M-1.35-2h2.7L0 .15Z" />
+    </g>
+  </g>
+  <g transform="translate(87 57.77) scale(1.11)">
+    <path d="M-11-3C-11-10-7-15 0-15C7-15 11-10 11-3C11 1 12 4 11 8C10 13 6 15 0 15C-6 15-10 13-11 8C-12 4-11 1-11-3Z" fill="#25634b" />
+    <path d="M0-8C-3-13-9-12-9-6.5C-9-2.5-5 1 0 3C5 1 9-2.5 9-6.5C9-12 3-13 0-8Z" fill="#e7f0ea" />
+    <g fill="#15372b">
+      <circle cx="-3.8" cy="-5" r="1.35" />
+      <circle cx="3.8" cy="-5" r="1.35" />
+      <path d="M-1.35-2h2.7L0 .15Z" />
+    </g>
+  </g>
+</svg>

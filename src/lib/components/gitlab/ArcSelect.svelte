@@ -39,7 +39,7 @@
   }
 </script>
 
-<Item.Root variant="outline" size="sm" class={selected ? "border-primary bg-muted/30" : ""}>
+<Item.Root variant="outline" size="sm" class={selected ? "border-primary bg-card" : "bg-card"}>
   <div class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-sm font-medium" aria-hidden="true">
     {#if project.avatar_url && !avatarFailed}
       <img class="size-full object-cover" src={project.avatar_url} alt="" loading="lazy" onerror={() => (avatarFailed = true)} />
@@ -80,7 +80,7 @@
   </Item.Content>
   <Item.Actions>
     {#if project.web_url}
-      <Button href={project.web_url} target="_blank" rel="noopener noreferrer" variant="ghost" size="icon-sm" aria-label={`Open ${project.name} in DataHUB`} title="Open in DataHUB"><ExternalLink class="size-4" /></Button>
+      <Button href={project.web_url} target="_blank" rel="noopener noreferrer" variant="ghost" size="icon-sm" aria-label={`Open ${project.name} in DataHUB`} title="Open in DataHUB"><ExternalLink class="size-3.5 text-primary" /></Button>
     {/if}
     <Button variant="outline" size="sm" disabled={arcStore.selecting || selected} onclick={selectArc}>{selecting ? "Loading ARC..." : selected ? "Selected" : "Select ARC"}</Button>
   </Item.Actions>

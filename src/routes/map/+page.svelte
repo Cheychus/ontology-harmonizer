@@ -4,12 +4,10 @@
     import Button from "$lib/components/ui/button/button.svelte";
     import { arcStore, type DerivedOntology } from "$lib/stores/arcs/ArcStore.svelte";
     import { mappingStore } from "$lib/stores/mapping/MappingStore.svelte";
-    import { ChevronDown, CircleCheck, Download, Play } from "lucide-svelte";
+    import { CircleCheck, Download, PanelLeftClose, PanelLeftOpen, Play } from "lucide-svelte";
     import { fade } from "svelte/transition";
     import { startDemo } from "$lib/services/demo/demo";
     import { exportMapping } from "$lib/services/sssom/serializeSssomTsv";
-    import * as Collapsible from "$lib/components/ui/collapsible";
-    import SssomMappings from "$lib/components/mapping/SssomMappings.svelte";
 
     let progress = $derived(
             arcStore.ontologyCandidates.size
@@ -22,15 +20,10 @@
     let queue = $derived(mappingStore.queue);
     let currentOntology: DerivedOntology | null = $derived(mappingStore.current);
     let keyboardMode = $state(true);
-    type Section = "mapped" | "queue" | "skipped";
-    let openSection = $state<Section | null>(null);
+    let sidebarOpen = $state(true);
+    let sidebarView = $state<"queue" | "skipped">("queue");
     let footerHeight = $state(60);
-    let dropdownHeight = $state(30);
 
-    function setOpenSection(section: Section, open: boolean) {
-        if (open) openSection = section;
-        else if (openSection === section) openSection = null;
-    }
 </script>
 
 {#snippet mappingFooter()}
@@ -46,7 +39,7 @@
                     aria-valuemin={0}
                     aria-valuemax={100}
                 >
-                    <div class="h-full bg-green-500 transition-all duration-300" style="width: {progress}%"></div>
+                    <div class="h-full bg-primary transition-all duration-150 motion-reduce:transition-none" style="width: {progress}%"></div>
                 </div>
             </div>
         {/snippet}
@@ -59,7 +52,7 @@
 {#if !arcStore.initialised}
     <section class="flex w-full max-w-5xl flex-col gap-6 self-start">
         <h2>Map ontology values</h2>
-        <div class="flex flex-col items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div class="flex flex-col items-start gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
             <div>
                 <h3>Select an ARC to start mapping</h3>
                 <p class="text-sm text-muted-foreground">Load an ARC to see its metadata fields and assign ontology terms.</p>
@@ -69,14 +62,14 @@
             {/if}
             <div class="flex flex-wrap gap-2">
                 <Button href="/select-arc">Select ARC</Button>
-                <Button variant="outline" onclick={startDemo}><Play />Try demo ARC</Button>
+                <Button variant="outline" onclick={startDemo}><Play class="size-3.5 text-primary" />Try demo ARC</Button>
             </div>
         </div>
     </section>
 {:else if !mappingStore.hasMappingSet}
     <section class="flex w-full max-w-5xl flex-col gap-6 self-start">
         <h2>Map ontology values</h2>
-        <div class="flex flex-col items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div class="flex flex-col items-start gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
             <div>
                 <h3>Configure a mapping to continue</h3>
                 <p class="text-sm text-muted-foreground">Your ARC is loaded. Create or import a mapping before assigning ontology terms.</p>
@@ -88,18 +81,50 @@
     <div
         class="min-h-0 w-full flex-1 flex flex-col gap-2"
         style:--footer-height={`${footerHeight}px`}
-        style:--dropdown-height={`${dropdownHeight}px`}
     >
+        <div class="focus-container flex flex-col gap-3 lg:flex-row lg:items-stretch">
+            <aside aria-label="Mapping queue" class={`flex min-w-0 shrink-0 flex-col rounded-md border border-t-4 border-t-forest bg-card lg:min-h-0 ${sidebarOpen ? "lg:w-64" : "lg:w-auto"}`}>
+                <div class="flex items-center justify-between gap-2 p-3">
+                    {#if sidebarOpen}<h3 class="text-sm font-semibold">Terms</h3>{/if}
+                    <Button variant="ghost" size="icon-sm" aria-label={sidebarOpen ? "Collapse terms panel" : "Expand terms panel"} aria-expanded={sidebarOpen} aria-controls="mapping-terms-panel" onclick={() => (sidebarOpen = !sidebarOpen)}>
+                        {#if sidebarOpen}<PanelLeftClose class="size-4 text-primary" />{:else}<PanelLeftOpen class="size-4 text-primary" />{/if}
+                    </Button>
+                </div>
+                <div id="mapping-terms-panel" hidden={!sidebarOpen} class="min-h-0 flex-col border-t p-3 lg:flex-1" class:flex={sidebarOpen}>
+                        <div role="group" aria-label="Term lists" class="flex gap-1 border-b pb-2">
+                            <Button size="sm" variant={sidebarView === "queue" ? "secondary" : "ghost"} class={sidebarView === "queue" ? "bg-selection text-forest" : ""} aria-pressed={sidebarView === "queue"} onclick={() => (sidebarView = "queue")}>Queue ({queue.length})</Button>
+                            <Button size="sm" variant={sidebarView === "skipped" ? "secondary" : "ghost"} class={sidebarView === "skipped" ? "bg-selection text-forest" : ""} aria-pressed={sidebarView === "skipped"} onclick={() => (sidebarView = "skipped")}>Skipped ({mappingStore.skipped.length})</Button>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1">
+                            {#if sidebarView === "queue"}
+                                {#each queue as ontology, i}
+                                    <div class="flex items-center justify-between gap-2 border-b py-2 last:border-b-0">
+                                        <p class="min-w-0 break-words text-sm">{ontology.key}</p>
+                                        <Button size="sm" variant="outline" onclick={() => mappingStore.selectQueuedOntology(i)}>Select</Button>
+                                    </div>
+                                {:else}<p class="py-3 text-sm text-muted-foreground">No queued values.</p>{/each}
+                            {:else}
+                                {#each mappingStore.skipped as ontology, idx}
+                                    <div class="flex items-center justify-between gap-2 border-b py-2 last:border-b-0">
+                                        <p class="min-w-0 break-words text-sm">{ontology.key}</p>
+                                        <Button size="sm" variant="outline" onclick={() => mappingStore.undoSkip(idx)}>Undo</Button>
+                                    </div>
+                                {:else}<p class="py-3 text-sm text-muted-foreground">No skipped values.</p>{/each}
+                            {/if}
+                        </div>
+                    </div>
+            </aside>
+            <div class="min-w-0 flex-1 lg:min-h-0">
         {#if currentOntology}
-            <div class="focus-container flex-1 min-h-0">
+            <div class="min-h-0 lg:h-full">
                 {#key currentOntology.key}
                     <FocusCard {currentOntology} bind:keyboardMode />
                 {/key}
             </div>
         {:else}
-            <div class="focus-container min-h-0 flex-1">
+            <div class="min-h-0 lg:h-full">
                 <section
-                    class="flex h-full min-h-80 flex-col items-start gap-5 rounded-lg border bg-card p-6 shadow-sm lg:min-h-0"
+                    class="flex h-full min-h-80 flex-col items-start gap-5 rounded-lg border border-t-4 border-t-forest bg-card p-6 shadow-sm lg:min-h-0"
                     in:fade={{ duration: 150 }}
                 >
                     {#if arcStore.ontologyCandidates.size === 0}
@@ -114,7 +139,7 @@
                         <div role="status">
                             <div class="flex items-center gap-3">
                                 <h2>{mappingStore.skipped.length > 0 ? "All terms reviewed" : "Mapping complete"}</h2>
-                                <CircleCheck class="size-6 shrink-0 text-green-600" aria-hidden="true" />
+                                <CircleCheck class="size-6 shrink-0 text-status-success" aria-hidden="true" />
                             </div>
                             <p class="mt-2 text-sm text-muted-foreground">
                                 {mappingStore.skipped.length > 0
@@ -128,78 +153,26 @@
                             >
                         </p>
                         <div class="flex w-full flex-wrap gap-2">
-                            <Button variant="outline" onclick={exportMapping}><Download />Download SSSOM TSV</Button>
+                            <Button onclick={exportMapping}><Download class="size-3.5" />Download SSSOM TSV</Button>
                         </div>
                     {/if}
                 </section>
             </div>
         {/if}
 
+            </div>
+        </div>
+
         {@render mappingFooter()}
 
-        <div class="grid w-full max-w-5xl shrink-0 grid-cols-[max-content_max-content_minmax(0,1fr)] gap-3 pt-4">
-            <Collapsible.Root open={openSection === "mapped"} onOpenChange={(open) => setOpenSection("mapped", open)} class="contents">
-                <div bind:clientHeight={dropdownHeight} class="col-start-1 row-start-1">
-                    <Collapsible.Trigger
-                        class="inline-flex items-center justify-between gap-2 rounded-md border px-3 py-1 text-sm hover:bg-accent"
-                        aria-label="Show mapped SSSOM mappings"
-                        title="Show mapped SSSOM mappings"
-                    >
-                        Mapped ({done})
-                        <ChevronDown class={`size-4 transition-transform ${openSection === "mapped" ? "rotate-180" : ""}`} />
-                    </Collapsible.Trigger>
-                </div>
-                <Collapsible.Content class="col-span-3 row-start-2 min-w-0 rounded-md border p-3">
-                    <SssomMappings onlyMapped />
-                </Collapsible.Content>
-            </Collapsible.Root>
-
-            <Collapsible.Root open={openSection === "queue"} onOpenChange={(open) => setOpenSection("queue", open)} class="contents">
-                <Collapsible.Trigger
-                    class="col-start-2 row-start-1 inline-flex items-center justify-between gap-2 rounded-md border px-3 py-1 text-sm hover:bg-accent"
-                >
-                    Queue ({queue.length})
-                    <ChevronDown class={`size-4 transition-transform ${openSection === "queue" ? "rotate-180" : ""}`} />
-                </Collapsible.Trigger>
-                <Collapsible.Content class="col-span-3 row-start-2 min-w-0 space-y-2 rounded-md border p-3">
-                    {#each queue as ontology, i}
-                        <div class="shadow p-1 rounded-sm flex justify-between items-center">
-                            <p class="">{ontology.key}</p>
-                            <Button onclick={() => mappingStore.selectQueuedOntology(i)} variant="outline">Select</Button>
-                        </div>
-                    {:else}
-                        <p class="text-sm text-muted-foreground">No queued values.</p>
-                    {/each}
-                </Collapsible.Content>
-            </Collapsible.Root>
-            <Collapsible.Root open={openSection === "skipped"} onOpenChange={(open) => setOpenSection("skipped", open)} class="contents">
-                <Collapsible.Trigger
-                    class="col-start-3 row-start-1 inline-flex items-center justify-between justify-self-start gap-2 rounded-md border px-3 py-1 text-sm hover:bg-accent"
-                >
-                    Skipped ({mappingStore.skipped.length})
-                    <ChevronDown class={`size-4 transition-transform ${openSection === "skipped" ? "rotate-180" : ""}`} />
-                </Collapsible.Trigger>
-                <Collapsible.Content class="col-span-3 row-start-2 min-w-0 space-y-2 rounded-md border p-3">
-                    {#each mappingStore.skipped as ontology, idx}
-                        <div class="shadow p-1 rounded-sm flex justify-between items-center">
-                            <p>{ontology.key}</p>
-                            <Button variant="secondary" onclick={() => mappingStore.undoSkip(idx)}>Undo</Button>
-                        </div>
-                    {:else}
-                        <p class="text-sm text-muted-foreground">No skipped values.</p>
-                    {/each}
-                </Collapsible.Content>
-            </Collapsible.Root>
-        </div>
-        <div class="shrink-0" style:height={`${footerHeight + 12}px`} aria-hidden="true"></div>
+        <div class="shrink-0" style:height={`${footerHeight}px`} aria-hidden="true"></div>
     </div>
 {/if}
 
 <style>
     @media (min-width: 64rem) {
         .focus-container {
-            /* Reserve only the closed dropdown row; expanded lists grow below it. */
-            height: max(36rem, calc(100dvh - 6.25rem - var(--footer-height) - var(--dropdown-height) - 2.75rem));
+            height: clamp(30rem, calc(100dvh - 6.25rem - var(--footer-height) - 0.75rem), 48rem);
             flex: none;
         }
     }

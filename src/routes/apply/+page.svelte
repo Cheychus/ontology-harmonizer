@@ -10,6 +10,7 @@
     import { createMappingReview } from "$lib/services/arcs/mappingReview";
     import { iriToCurie } from "$lib/services/sssom/curieMap";
     import { downloadJson } from "$lib/services/arcs/arcFile.service";
+    import { exportMapping } from "$lib/services/sssom/serializeSssomTsv";
     import { failure, success } from "$lib/services/toasts/toastService";
 
     let { data }: PageProps = $props();
@@ -70,25 +71,34 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <h2>Apply changes</h2>
-            <p class="text-sm text-muted-foreground">Review your changes, apply them to the loaded ARC, then download or save the result.</p>
+            <p class="text-sm text-muted-foreground">Download your mapping for reuse. You can also review and apply it to the loaded ARC below.</p>
         </div>
     </div>
 
     {#if !arcStore.initialised}
-        <div class="flex flex-col items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div class="flex flex-col items-start gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
             <div>
                 <h3>Select an ARC to review changes</h3>
                 <p class="text-sm text-muted-foreground">Load an ARC before applying your mapping.</p>
             </div>
         </div>
     {:else if !mappingStore.hasMappingSet && applied === 0}
-        <div class="flex flex-col items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div class="flex flex-col items-start gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
             <div>
                 <h3>Configure a mapping to continue</h3>
                 <p class="text-sm text-muted-foreground">Create or import a mapping to propose changes to this ARC.</p>
             </div>
         </div>
     {:else}
+        {#if mappingStore.hasMappingSet}
+            <section aria-labelledby="mapping-download-title" class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4">
+                <div>
+                    <h3 id="mapping-download-title" class="text-lg font-semibold">Your mapping</h3>
+                    <p class="text-sm text-muted-foreground">Save the SSSOM mapping to reuse your decisions with other ARCs.</p>
+                </div>
+                <Button onclick={exportMapping}><Download class="size-3.5" />Download mapping (SSSOM TSV)</Button>
+            </section>
+        {/if}
         <div class="min-w-0 rounded-lg border bg-card shadow-sm">
             <div class="flex flex-col gap-3 border-b p-4">
                 <dl class="grid gap-3 text-sm sm:grid-cols-2">
@@ -155,7 +165,7 @@
                                     <td class="break-all p-3">
                                         {#if row.targetValue}
                                             <a
-                                                class="underline-offset-4 hover:underline"
+                                                class="font-mono underline-offset-4 hover:underline"
                                                 href={row.targetValue}
                                                 target="_blank"
                                                 rel="noreferrer"
@@ -165,7 +175,7 @@
                                             <span class="text-muted-foreground">No mapping</span>
                                         {/if}
                                     </td>
-                                    <td class="p-3">{row.occurrences}</td>
+                                    <td class="p-3 tabular-nums">{row.occurrences}</td>
                                     <td class="p-3">
                                         {#if row.pending > 0}
                                             <Badge variant="secondary">Pending</Badge>
@@ -220,16 +230,16 @@
             {:else if pending > 0}
                 <Button disabled={publishing} onclick={applyMapping}>Apply to ARC</Button>
             {:else if arcStore.publishedResult}
-                <Button variant="outline" disabled={!readyToSave} onclick={downloadArc}><Download />Download ARC</Button>
-                <Button href={arcStore.publishedResult.mergeUrl} target="_blank" rel="noreferrer">View merge request <ExternalLink class="size-3" /></Button>
+                <Button variant="outline" disabled={!readyToSave} onclick={downloadArc}><Download class="size-3.5 text-primary" />Download ARC</Button>
+                <Button href={arcStore.publishedResult.mergeUrl} target="_blank" rel="noreferrer">View merge request <ExternalLink class="size-3.5" /></Button>
             {:else if canPublish && applied > 0}
-                <Button variant="outline" disabled={!readyToSave || publishing} onclick={downloadArc}><Download />Download ARC</Button>
+                <Button variant="outline" disabled={!readyToSave || publishing} onclick={downloadArc}><Download class="size-3.5 text-primary" />Download ARC</Button>
                 <Button disabled={publishing} onclick={publish}>
-                    {#if publishing}<LoaderCircle class="animate-spin" />{/if}
+                    {#if publishing}<LoaderCircle class="size-3.5 animate-spin motion-reduce:animate-none" />{/if}
                     {publishing ? "Creating merge request..." : "Create merge request"}
                 </Button>
             {:else}
-                <Button disabled={!readyToSave} onclick={downloadArc}><Download />Download ARC</Button>
+                <Button disabled={!readyToSave} onclick={downloadArc}><Download class="size-3.5" />Download ARC</Button>
             {/if}
         {/snippet}
     </WorkflowFooter>

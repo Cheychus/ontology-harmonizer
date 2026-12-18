@@ -101,7 +101,7 @@
         <div class="flex items-center gap-2"><Label for="mapping-set-description">Description</Label> <HelpHint helpKey="description" /></div>
         <textarea
             id="mapping-set-description"
-            class="border-input bg-background ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            class="border-input bg-card ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
             bind:value={mappingStore.mappingSet.metadata.description}></textarea>
     </div>
 
@@ -109,7 +109,7 @@
         <div class="flex items-center gap-2"><Label for="mapping-set-comment">Comment</Label> <HelpHint helpKey="mappingSetComment" /></div>
         <textarea
             id="mapping-set-comment"
-            class="border-input bg-background ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            class="border-input bg-card ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
             bind:value={mappingStore.mappingSet.metadata.comment}></textarea>
     </div>
 
@@ -117,7 +117,7 @@
         <div class="flex items-center gap-2">
             <Label>CURIE prefixes</Label>
             <HelpHint helpKey="curieMap" />
-            <Button variant="outline" size="sm" onclick={() => (addingCuriePrefix = !addingCuriePrefix)}><Plus /> Add prefix</Button>
+            <Button variant="outline" size="sm" onclick={() => (addingCuriePrefix = !addingCuriePrefix)}><Plus class="size-3.5 text-primary" /> Add prefix</Button>
         </div>
         {#if addingCuriePrefix}
             <div class="flex flex-col gap-2 rounded-md border p-3">
@@ -151,8 +151,8 @@
             </div>
             {#if arcSource}
                 <div class="flex flex-wrap items-center gap-2 text-sm">
-                    <span class="break-all font-medium">{arcSource.prefix}</span>
-                    <span class="min-w-0 break-all text-muted-foreground">{arcSource.iri}</span>
+                    <span class="break-all font-mono">{arcSource.prefix}</span>
+                    <span class="min-w-0 break-all font-mono text-muted-foreground">{arcSource.iri}</span>
                     <Button class="ml-auto" variant="outline" size="sm" onclick={() => mappingStore.clearArcTermSource()}>Clear source</Button>
                 </div>
             {:else}
@@ -179,8 +179,8 @@
                         {#each mappingStore.mappingSet.metadata.curieMap as entry}
                             {#if standardPrefixes.includes(entry.prefix)}
                                 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] items-center gap-2 text-sm">
-                                    <span class="min-w-0 break-all px-3 py-1 font-medium">{entry.prefix}</span>
-                                    <span class="min-w-0 break-all px-3 py-1 text-muted-foreground">{entry.iri}</span>
+                                    <span class="min-w-0 break-all px-3 py-1 font-mono">{entry.prefix}</span>
+                                    <span class="min-w-0 break-all px-3 py-1 font-mono text-muted-foreground">{entry.iri}</span>
                                 </div>
                                 {#if !isValidCurieIri(entry.iri)}
                                     <p class="px-3 text-sm text-destructive">{iriHint}</p>
@@ -200,7 +200,7 @@
                                 aria-label={`Remove ${entry.prefix || "CURIE prefix"}`}
                                 onclick={() => mappingStore.removeCurieMapEntry(index)}
                             >
-                                <X />
+                                <X class="size-3.5 text-destructive" />
                             </Button>
                         </div>
                         {#if !isValidCurieIri(entry.iri)}

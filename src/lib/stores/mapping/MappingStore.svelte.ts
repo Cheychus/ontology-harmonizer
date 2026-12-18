@@ -18,12 +18,6 @@ class MappingStore {
     private arcOntologies = $derived(arcStore.ontologyCandidates.values().toArray());
     mappedOntologies = $derived(this.arcOntologies.filter((o) => this.hasSssomMapping(o)));
     unmappedOntologies = $derived(this.arcOntologies.filter((o) => !this.hasSssomMapping(o)));
-    mappedSssomMappings = $derived(
-        this.mappedOntologies.flatMap((ontology) => {
-            const mapping = this.findSssomMapping(ontology);
-            return mapping ? [mapping] : [];
-        }),
-    );
 
     currentIndex = $state(0);
 
@@ -71,6 +65,11 @@ class MappingStore {
         this.skipped = [];
         this.current = ontologies[0] ?? null;
         this.queue = ontologies.slice(1);
+    }
+
+    /** Mappings live only in memory, so leaving or replacing them loses them. */
+    get hasEntries() {
+        return this.hasMappingSet && this.mappingSet.mappings.length > 0;
     }
 
     reset() {

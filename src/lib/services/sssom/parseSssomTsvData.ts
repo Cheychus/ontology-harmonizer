@@ -50,7 +50,7 @@ export function createDefaultMappingSet(): MappingSet {
     formatVersion: "1.0",
     metadata: {
       mappingSetId: "https://example.org/mapping.sssom.tsv",
-      license: "https://creativecommons.org/licenses/by/4.0/",
+      license: "https://creativecommons.org/publicdomain/zero/1.0/",
       curieMap: [
         {
           prefix: "skos",

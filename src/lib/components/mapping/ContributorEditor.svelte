@@ -30,7 +30,7 @@
 <div class="flex w-full flex-col gap-2">
     <div class="flex flex-wrap items-start justify-between gap-3">
         {#if header}{@render header()}{/if}
-        <Button class="ml-auto" variant="outline" size="sm" onclick={addContributor}>Add contributor <UserPlus /></Button>
+        <Button class="ml-auto" variant="outline" size="sm" onclick={addContributor}>Add contributor <UserPlus class="size-3.5 text-primary" /></Button>
     </div>
     {#if contributors.length > 0}
         <div class="grid w-full max-w-2xl grid-cols-[max-content_minmax(0,1fr)_auto] items-center gap-2">
@@ -63,7 +63,7 @@
                         bind:value={contributor.id}
                     />
                     <Button variant="outline" size="icon-sm" aria-label={`Remove contributor ${index + 1}`} onclick={() => removeContributor(index)}
-                        ><X /></Button
+                        ><X class="size-3.5 text-destructive" /></Button
                     >
                 </div>
             {/each}

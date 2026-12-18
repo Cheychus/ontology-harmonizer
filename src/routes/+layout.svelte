@@ -14,6 +14,7 @@
 	import { ApiError } from "$lib/api/api";
 	import { success } from "$lib/services/toasts/toastService";
 	import { ExternalLink } from "lucide-svelte";
+	import { mappingStore } from "$lib/stores/mapping/MappingStore.svelte";
 
 	let { children, data }: LayoutProps = $props();
 	$effect(() => {
@@ -57,6 +58,8 @@
 
 </script>
 
+<svelte:window onbeforeunload={(event) => { if (mappingStore.hasEntries) event.preventDefault(); }} />
+
 <SvelteToast {options} />
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
@@ -64,7 +67,7 @@
 	<Stepper></Stepper>
 {/if}
 
-<main class={`pt-25 flex flex-col justify-start items-center w-full min-h-screen mx-auto ${page.url.pathname === "/map" ? "px-4 md:px-8" : `md:max-w-5xl ${hasWorkflowFooter ? "pb-8" : "pb-32"}`}`}>
+<main class={page.url.pathname === "/" ? "w-full min-h-screen" : `pt-25 flex flex-col justify-start items-center w-full min-h-screen mx-auto ${page.url.pathname === "/map" ? "px-4 md:px-8" : `md:max-w-5xl ${hasWorkflowFooter ? "pb-8" : "pb-32"}`}`}>
 	{#if applicationStore.sessionExpired}
 		<div role="alert" class="mb-4 flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/50 bg-amber-50 p-4">
 			<div>

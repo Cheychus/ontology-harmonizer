@@ -78,7 +78,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2>Configure mapping</h2>
             {#if mappingStore.hasMappingSet}
-                <Button variant="outline" onclick={() => mappingFileInput.click()} title="Replace the current mapping with a SSSOM TSV or JSON file"><Upload />Import mapping</Button>
+                <Button variant="outline" onclick={() => mappingFileInput.click()} title="Replace the current mapping with a SSSOM TSV or JSON file"><Upload class="size-3.5 text-primary" />Import mapping</Button>
             {/if}
         </div>
         <p class="text-sm text-muted-foreground">Configure your mapping or import an existing SSSOM TSV or JSON file, then start mapping.</p>
@@ -86,35 +86,35 @@
 
     {#if !mappingStore.hasMappingSet}
         <div class="grid gap-4 sm:grid-cols-2">
-            <div class="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm">
+            <div class="flex flex-col gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
                 <div>
                     <h3>New mapping</h3>
                     <p class="text-sm text-muted-foreground">Start with an empty mapping and the application defaults.</p>
                 </div>
                 <Button class="mt-auto self-start" onclick={createMapping}>Create mapping</Button>
             </div>
-            <div class="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm">
+            <div class="flex flex-col gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
                 <div>
                     <h3>Import mapping</h3>
                     <p class="text-sm text-muted-foreground">Continue working with an existing SSSOM TSV or JSON file.</p>
                 </div>
                 <div class="mt-auto flex flex-wrap items-center gap-2">
-                    <Button variant="outline" onclick={() => mappingFileInput.click()}><Upload />Import mapping</Button>
+                    <Button variant="outline" onclick={() => mappingFileInput.click()}><Upload class="size-3.5 text-primary" />Import mapping</Button>
                 </div>
             </div>
         </div>
     {/if}
 
     {#if mappingStore.hasMappingSet}
-        <article class="w-full min-w-0 rounded-lg border bg-card shadow-sm" aria-labelledby="mapping-file-name">
+        <article class="w-full min-w-0 rounded-lg border border-t-4 border-t-forest bg-card shadow-sm" aria-labelledby="mapping-file-name">
             <header class="flex flex-wrap items-center gap-3 border-b p-4">
                 <div class="min-w-0">
                     <h3 id="mapping-file-name" class="break-all font-medium">{mappingStore.fileName || "New mapping"}</h3>
                     <p class="text-sm text-muted-foreground">{mappingStore.mappingSet.mappings.length} mapping entries</p>
                 </div>
                 <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-                    <Button variant="outline" size="sm" onclick={exportMapping}><Download />SSSOM TSV</Button>
-                    <Button variant="ghost" size="sm" title="Download JSON as a fallback" onclick={exportJsonMapping}><Download />JSON</Button>
+                    <Button variant="outline" size="sm" onclick={exportMapping}><Download class="size-3.5 text-primary" />SSSOM TSV</Button>
+                    <Button variant="ghost" size="sm" title="Download JSON as a fallback" onclick={exportJsonMapping}><Download class="size-3.5 text-primary" />JSON</Button>
                     <Button
                         onclick={() => {
                             if (!window.confirm("Remove this mapping? Any mapping changes that have not been downloaded will be lost.")) return;
@@ -143,7 +143,7 @@
 
             <MappingSetMetadata />
 
-            <SssomMappings embedded />
+            <SssomMappings />
         </article>
     {/if}
     <WorkflowFooter backHref={arcStore.initialised ? "/filter-terms" : "/select-arc"} backLabel={arcStore.initialised ? "Back to filter terms" : "Back to ARC selection"}>

@@ -28,7 +28,7 @@
             disabled={showComment}
             onclick={() => (showComment = true)}
         >
-            <MessageSquarePlus />
+            <MessageSquarePlus class="size-3.5 text-primary" />
         </Button>
     </div>
 </div>
@@ -50,7 +50,7 @@
             </div>
             <textarea
                 id="mapping-comment"
-                class="border-input bg-background ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                class="border-input bg-card ring-offset-background focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
                 placeholder="Add a note about this mapping..."
                 bind:value={mapping.comment}
             ></textarea>

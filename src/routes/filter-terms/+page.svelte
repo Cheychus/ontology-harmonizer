@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button";
   import WorkflowFooter from "$lib/components/application/WorkflowFooter.svelte";
-  import { Input } from "$lib/components/ui/input";
   import TermGroupRow from "$lib/components/arcs/TermGroupRow.svelte";
   import CustomValueFilter from "$lib/components/arcs/CustomValueFilter.svelte";
   import { groupArcTerms } from "$lib/services/arcs/termGroups";
@@ -9,20 +8,10 @@
   import { arcStore } from "$lib/stores/arcs/ArcStore.svelte";
 
   let groups = $derived(groupArcTerms(arcStore.extractedOntologyValues));
-  let search = $state("");
-  let searchQuery = $derived(search.trim().toLowerCase());
   let hasSelectedNumbers = $derived(
     arcStore.allOntologyValues.some((term) => term.ontologyAttribute === "valueReference" && isNumericValue(term.key)),
   );
   let hasSelectedUrls = $derived(arcStore.allOntologyValues.some((term) => term.ontologyAttribute === "valueReference" && isWebUrlValue(term.key)));
-  let visibleGroups = $derived(
-    groups.filter(
-      (group) =>
-        group.name.toLowerCase().includes(searchQuery) ||
-        group.units.some((option) => option.label.toLowerCase().includes(searchQuery)) ||
-        group.values.some((option) => option.label.toLowerCase().includes(searchQuery)),
-    ),
-  );
 </script>
 
 <section class="flex w-full flex-1 flex-col gap-5 px-4 md:px-0">
@@ -32,12 +21,17 @@
   </div>
 
   {#if !arcStore.initialised}
-    <div class="flex flex-col items-start gap-3 rounded-lg border bg-card p-4 shadow-sm">
+    <div class="flex flex-col items-start gap-3 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
       <p>Select an ARC to view its terms.</p>
       <Button href="/select-arc">Select ARC</Button>
     </div>
   {:else}
-    <div class="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+    <section aria-labelledby="filter-controls-title" class="flex flex-col gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4">
+      <div>
+        <h3 id="filter-controls-title" class="text-lg font-semibold">Filter controls</h3>
+        <p class="text-sm text-muted-foreground">Adjust the terms included in the list below.</p>
+      </div>
+    <div class="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
         <p class="truncate text-sm font-medium" title={arcStore.filename || "Demo ARC"}>{arcStore.filename || "Demo ARC"}</p>
         <p id="base-filter-description" class="mt-1 text-xs text-muted-foreground">
@@ -49,7 +43,7 @@
       <label class="flex shrink-0 items-center gap-2 text-sm">
         <span class="text-muted-foreground">Base filter</span>
         <select
-          class="h-9 rounded-md border bg-background px-3 text-sm"
+          class="h-9 rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           value={arcStore.termFilter}
           aria-describedby="base-filter-description"
           onchange={(event) => arcStore.setTermFilter(event.currentTarget.value === "all" ? "all" : "standard")}
@@ -60,7 +54,7 @@
       </label>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 border-t pt-4">
       <Button size="sm" variant="outline" disabled={!hasSelectedNumbers} onclick={() => arcStore.deselectValuesMatching(isNumericValue)}
         >Deselect numbers</Button
       >
@@ -76,18 +70,9 @@
 
     <CustomValueFilter />
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Input
-        type="search"
-        class="w-full sm:max-w-md"
-        placeholder="Search properties, units or values…"
-        aria-label="Search properties, units or values"
-        bind:value={search}
-      />
-      <p class="text-xs text-muted-foreground" role="status">{visibleGroups.length} of {groups.length} properties</p>
-    </div>
+    </section>
 
-    {#if visibleGroups.length > 0}
+    {#if groups.length > 0}
       <div class="overflow-x-auto rounded-lg border bg-card">
         <table class="w-full min-w-[38rem] table-fixed text-left">
           <caption class="sr-only">Select property names, units and values for mapping</caption>
@@ -99,15 +84,10 @@
               <th scope="col" class="px-4 py-3 font-medium">Values</th>
             </tr>
           </thead>
-          {#each visibleGroups as group (group.name)}
-            <TermGroupRow {group} {searchQuery} />
+          {#each groups as group (group.name)}
+            <TermGroupRow {group} />
           {/each}
         </table>
-      </div>
-    {:else if groups.length > 0}
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-        <p class="text-sm text-muted-foreground">No properties, units or values match your search.</p>
-        <Button variant="ghost" onclick={() => (search = "")}>Clear search</Button>
       </div>
     {:else}
       <p class="rounded-lg border p-4 text-sm text-muted-foreground">

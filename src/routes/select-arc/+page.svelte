@@ -9,7 +9,8 @@
   import { success } from "$lib/services/toasts/toastService";
   import { applicationStore } from "$lib/stores/application/ApplicationStore.svelte";
   import { arcStore } from "$lib/stores/arcs/ArcStore.svelte";
-  import { Leaf, RefreshCwIcon, Upload } from "lucide-svelte";
+  import { startDemo } from "$lib/services/demo/demo";
+  import { Play, RefreshCwIcon, Upload } from "lucide-svelte";
   import { onMount } from "svelte";
 
   let { data }: PageProps = $props();
@@ -48,18 +49,24 @@
 
 <input class="hidden" type="file" accept="application/json,.json" bind:this={fileInput} onchange={handleChange} />
 <section class="flex w-full flex-1 flex-col gap-6">
-  <h2>Select ARC</h2>
+  <div class="space-y-2">
+    <h2>Select ARC</h2>
+    <p class="text-sm text-muted-foreground">Choose one way to load an ARC: upload a local file or connect to DataHUB and select a project. Once the ARC is loaded, continue to the next step.</p>
+  </div>
 
   <div class="grid gap-4 sm:grid-cols-2">
-    <div class="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm">
+    <div class="flex flex-col gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
       <div>
         <h3>Local ARC</h3>
         <p class="text-sm text-muted-foreground">Upload an ARC-RO-Crate JSON file. No login required.</p>
       </div>
-      <Button class="mt-auto self-start" variant="outline" onclick={() => fileInput.click()}><Upload />Upload ARC</Button>
+      <div class="mt-auto flex flex-wrap gap-2">
+        <Button variant="outline" onclick={() => fileInput.click()}><Upload class="size-3.5 text-primary" />Upload ARC</Button>
+        <Button href="/map" variant="outline" onclick={startDemo} title="Load the example ARC and start a new demo mapping"><Play class="size-3.5 text-primary" />Try demo ARC</Button>
+      </div>
     </div>
 
-    <div class="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm">
+    <div class="flex flex-col gap-4 rounded-lg border border-t-4 border-t-forest bg-card p-4 shadow-sm">
       <div>
         <div class="flex flex-wrap items-start justify-between gap-3">
           <h3>DataHUB</h3>
@@ -74,13 +81,13 @@
           {/if}
         </div>
         <p class="text-sm text-muted-foreground">
-          {user ? "Browse your projects below." : "Connect to DataHUB to browse your projects."}
+          {user ? "Select an ARC from your projects below." : "Sign in, then select an ARC from your projects."}
         </p>
       </div>
       {#if user}
         <div class="mt-auto flex flex-wrap items-center gap-2">
           <Button variant="outline" disabled={arcStore.loading} onclick={() => arcStore.loadArcs()}>
-            <RefreshCwIcon class={arcStore.loading ? "animate-spin" : ""} />
+            <RefreshCwIcon class={`size-3.5 text-primary ${arcStore.loading ? "animate-spin motion-reduce:animate-none" : ""}`} />
             {arcStore.loading ? "Loading projects..." : "Refresh projects"}
           </Button>
           <form
@@ -99,7 +106,7 @@
         </div>
       {:else}
         <Button class="mt-auto self-start" variant="outline" href={applicationStore.sessionExpired ? "/auth/gitlab?reconnect=true" : "/auth/gitlab"}
-          target={applicationStore.sessionExpired ? "_blank" : undefined} rel={applicationStore.sessionExpired ? "noopener noreferrer" : undefined}><Leaf size={18} class="text-green-500" />{applicationStore.sessionExpired ? "Reconnect to DataHUB" : "Connect to DataHUB"}</Button>
+          target={applicationStore.sessionExpired ? "_blank" : undefined} rel={applicationStore.sessionExpired ? "noopener noreferrer" : undefined}>{applicationStore.sessionExpired ? "Reconnect to DataHUB" : "Connect to DataHUB"}</Button>
       {/if}
     </div>
   </div>
@@ -137,8 +144,16 @@
   {/if}
   <WorkflowFooter>
     {#snippet status()}
-      <p class="truncate text-sm font-medium">{arcStore.initialised ? arcStore.filename || "Demo ARC" : "Select an ARC to continue"}</p>
-      {#if arcStore.initialised}<p class="text-xs text-muted-foreground">ARC selected</p>{/if}
+      {#if arcStore.selecting}
+        <p class="text-sm font-medium">Loading ARC...</p>
+        <p class="text-xs text-muted-foreground">Continue will be available when loading is complete.</p>
+      {:else if arcStore.initialised}
+        <p class="truncate text-sm font-medium">{arcStore.filename || "Demo ARC"}</p>
+        <p class="text-xs text-muted-foreground">ARC selected. You can continue.</p>
+      {:else}
+        <p class="text-sm font-medium">Choose an ARC to continue</p>
+        <p class="text-xs text-muted-foreground">Upload a JSON file or connect to DataHUB and select a project.</p>
+      {/if}
     {/snippet}
     {#snippet actions()}
       <Button href="/filter-terms" disabled={!arcStore.initialised || arcStore.selecting}>Continue</Button>

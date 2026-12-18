@@ -6,15 +6,9 @@
     import { curieToIri } from "$lib/services/sssom/curieMap";
     import { mappingStore } from "$lib/stores/mapping/MappingStore.svelte";
 
-    interface Props {
-        onlyMapped?: boolean;
-        embedded?: boolean;
-    }
-
-    let { onlyMapped = false, embedded = false }: Props = $props();
     let expandedMappings: SssomMapping[] = $state([]);
 
-    const displayedMappings = $derived(onlyMapped ? mappingStore.mappedSssomMappings : mappingStore.mappingSet.mappings);
+    const displayedMappings = $derived(mappingStore.mappingSet.mappings);
     const allExpanded = $derived(displayedMappings.length > 0 && displayedMappings.every((mapping) => expandedMappings.includes(mapping)));
 
     const displayLabels: Record<string, string> = {
@@ -25,14 +19,9 @@
     };
 </script>
 
-<section class={`flex min-w-0 flex-col gap-4 p-4 ${embedded ? "" : "mb-6 rounded-lg border bg-card shadow-sm"}`}>
+<section class="flex min-w-0 flex-col gap-4 p-4">
     <div class="flex items-center gap-2">
-        <div>
-            <h3>{embedded ? "Mapping entries" : "SSSOM mappings"}</h3>
-            {#if !embedded}
-                <p class="text-sm text-muted-foreground">Mappings created with SSSOM metadata.</p>
-            {/if}
-        </div>
+        <h3>Mapping entries</h3>
         <span class="ml-auto text-sm text-muted-foreground">{displayedMappings.length}</span>
         {#if displayedMappings.length > 0}
             <Button variant="outline" size="sm" onclick={() => expandedMappings = allExpanded ? [] : [...displayedMappings]}>
@@ -64,7 +53,7 @@
                                     href={curieToIri(mapping.subjectId, mappingStore.mappingSet.metadata.curieMap)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    class="text-muted-foreground underline underline-offset-2 hover:text-foreground">{mapping.subjectId}</a
+                                    class="font-mono text-muted-foreground underline underline-offset-2 hover:text-foreground">{mapping.subjectId}</a
                                 >
                             </td>
                             <td class="whitespace-nowrap px-3 py-4">{displayLabels[mapping.predicateId] ?? mapping.predicateId}</td>
@@ -74,7 +63,7 @@
                                     href={curieToIri(mapping.objectId, mappingStore.mappingSet.metadata.curieMap)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    class="text-muted-foreground underline underline-offset-2 hover:text-foreground">{mapping.objectId}</a
+                                    class="font-mono text-muted-foreground underline underline-offset-2 hover:text-foreground">{mapping.objectId}</a
                                 >
                             </td>
                             <td class="px-1 py-3 text-right">
@@ -142,7 +131,7 @@
         </div>
     {:else}
         <p class="text-sm text-muted-foreground">
-            {onlyMapped ? "No SSSOM mappings are relevant to the current ARC." : "No SSSOM mappings have been created yet."}
+            No SSSOM mappings have been created yet.
         </p>
     {/if}
 </section>
