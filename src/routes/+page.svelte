@@ -59,7 +59,7 @@
   <Button href="/map" variant="outline" size="sm" class="bg-white text-forest" onclick={startDemo}><Play class="size-4" />Try the demo</Button>
 {/snippet}
 <header class="sticky top-0 z-50 bg-forest text-white">
-  <div class="mx-auto flex min-h-17 max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:grid lg:grid-cols-3 lg:gap-6 lg:px-10">
+  <div class="mx-auto flex min-h-17 max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:grid lg:grid-cols-3 lg:gap-6 lg:px-10">
     <a
       class="flex items-center gap-3 text-sm font-semibold tracking-tight text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-technical-mint sm:text-base"
       href="/"
