@@ -26,6 +26,45 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* All buttons. Smaller, fixed cut than the images so it keeps its shape at button size. */
+.cut-corners-button {
+  --cut: 4px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)
+  );
+}
+
+/* clip-path removes the border at the corners, so outline buttons draw it as a ring instead. */
+/* In a layer so that positioning utilities on a button still win. */
+@layer components {
+  .cut-corners-button {
+    position: relative;
+  }
+}
+
+.cut-corners-button[data-variant="outline"] {
+  border-color: transparent;
+}
+
+.cut-corners-button[data-variant="outline"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--border);
+  pointer-events: none;
+  --inner: calc(var(--cut) + .4142px);
+  clip-path: polygon(
+    evenodd,
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut), var(--cut) 0,
+    var(--inner) 1px, calc(100% - var(--inner)) 1px, calc(100% - 1px) var(--inner),
+    calc(100% - 1px) calc(100% - var(--inner)), calc(100% - var(--inner)) calc(100% - 1px),
+    var(--inner) calc(100% - 1px), 1px calc(100% - var(--inner)), 1px var(--inner), var(--inner) 1px
+  );
+}
+
 .landing-shaded {
   --network-surface: #e9ecef;
   background-color: var(--network-surface);

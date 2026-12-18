@@ -4,7 +4,8 @@
 	import { type VariantProps, tv } from "tailwind-variants";
 
 	export const buttonVariants = tv({
-		base: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap no-underline hover:no-underline transition-colors duration-150 motion-reduce:transition-none outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none",
+		// Cut corners like the hero image. The focus outline sits inside because clip-path hides outer rings.
+		base: "cut-corners-button focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-[5px] focus-visible:outline-current aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap no-underline hover:no-underline transition-colors duration-150 motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none",
 		variants: {
 			variant: {
 				default: "bg-primary text-primary-foreground hover:bg-interaction-hover",
@@ -59,6 +60,7 @@
 	<a
 		bind:this={ref}
 		data-slot="button"
+		data-variant={variant}
 		class={cn(buttonVariants({ variant, size }), className)}
 		href={disabled ? undefined : href}
 		aria-disabled={disabled}
@@ -69,7 +71,8 @@
 		{@render children?.()}
 	</a>
 {:else}
-	<button bind:this={ref} data-slot="button" class={cn(buttonVariants({ variant, size }), className)} {type} {disabled} {...restProps}>
+	<button bind:this={ref} data-slot="button" data-variant={variant}
+		class={cn(buttonVariants({ variant, size }), className)} {type} {disabled} {...restProps}>
 		{@render children?.()}
 	</button>
 {/if}
